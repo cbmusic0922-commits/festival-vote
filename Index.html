@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>문화의 날 오전 공연 투표</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fff8f1; --card: #ffffff; --ink: #1f1a24; --muted: #6f6878; --line: #ece4dc;
+    --accent: #ff5a5f; --accent-soft: #ffe7e6; --accent2: #6c4dff; --accent2-soft: #ece8ff;
+    --ok: #12a150; --err: #d93636;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Noto Sans KR', system-ui, sans-serif; background: var(--bg); color: var(--ink); }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 0 16px 120px; }
+  header.hero {
+    background: linear-gradient(135deg, #ff5a5f, #ff9f43 55%, #ffd23f);
+    color: #fff; padding: 36px 16px 56px; text-align: center; border-radius: 0 0 28px 28px;
+  }
+  .hero .tag { display: inline-block; background: rgba(255,255,255,.25); padding: 4px 12px; border-radius: 99px; font-size: 13px; font-weight: 700; }
+  .hero h1 { margin: 12px 0 6px; font-size: 28px; font-weight: 900; letter-spacing: -0.5px; }
+  .hero p { margin: 0; opacity: .95; font-size: 15px; }
+  .card { background: var(--card); border-radius: 18px; padding: 20px; margin-top: 16px; box-shadow: 0 4px 18px rgba(80,40,20,.07); }
+  .card.lift { margin-top: -32px; }
+  h2 { font-size: 18px; margin: 0 0 4px; }
+  .sub { color: var(--muted); font-size: 14px; margin: 0 0 16px; }
+  .step { display: inline-flex; width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 13px; align-items: center; justify-content: center; margin-right: 8px; vertical-align: 2px; }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: #f4eee8; padding: 6px; border-radius: 14px; margin-bottom: 16px; }
+  .seg button { border: 0; background: transparent; padding: 12px; border-radius: 10px; font: inherit; font-weight: 700; color: var(--muted); cursor: pointer; }
+  .seg button.on { background: #fff; color: var(--ink); box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+  label.field { display: block; font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+  input.text { width: 100%; padding: 14px; font: inherit; font-size: 17px; border: 2px solid var(--line); border-radius: 12px; outline: none; background: #fff; color: var(--ink); }
+  input.text:focus { border-color: var(--accent); }
+  .hint { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+  .hint.lock::before { content: '🔒 '; }
+  .grade-head { display: flex; align-items: center; justify-content: space-between; }
+  .pill { font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); }
+  .g2 .pill { background: var(--accent2-soft); color: var(--accent2); }
+  .teams { display: grid; gap: 10px; }
+  .team { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; border: 2px solid var(--line); background: #fff; border-radius: 14px; padding: 14px; font: inherit; color: inherit; cursor: pointer; transition: .15s; }
+  .team .num { flex: none; width: 36px; height: 36px; border-radius: 10px; background: #f4eee8; display: flex; align-items: center; justify-content: center; font-weight: 900; color: var(--muted); }
+  .team .nm { font-weight: 700; font-size: 16px; }
+  .team .ds { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .team .chk { margin-left: auto; flex: none; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--line); }
+  .g1 .team.sel { border-color: var(--accent); background: var(--accent-soft); }
+  .g1 .team.sel .num, .g1 .team.sel .chk { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .g2 .team.sel { border-color: var(--accent2); background: var(--accent2-soft); }
+  .g2 .team.sel .num, .g2 .team.sel .chk { background: var(--accent2); color: #fff; border-color: var(--accent2); }
+  .team.sel .chk::after { content: '✓'; display: block; text-align: center; color: #fff; font-weight: 900; line-height: 22px; }
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: rgba(255,248,241,.95); backdrop-filter: blur(8px); border-top: 1px solid var(--line); }
+  .bar .in { max-width: 640px; margin: 0 auto; }
+  .btn { width: 100%; padding: 16px; border: 0; border-radius: 14px; font: inherit; font-size: 17px; font-weight: 900; background: var(--ink); color: #fff; cursor: pointer; }
+  .btn:disabled { background: #cfc7c0; cursor: not-allowed; }
+  .btn.ghost { background: #f4eee8; color: var(--ink); }
+  .msg { padding: 12px 14px; border-radius: 12px; font-size: 14px; margin-top: 12px; display: none; }
+  .msg.err { display: block; background: #fdeaea; color: var(--err); }
+  .modal { position: fixed; inset: 0; background: rgba(20,10,30,.5); display: none; align-items: flex-end; justify-content: center; z-index: 10; }
+  .modal.show { display: flex; }
+  .sheet { background: #fff; width: 100%; max-width: 640px; border-radius: 22px 22px 0 0; padding: 24px 20px calc(20px + env(safe-area-inset-bottom)); }
+  .sheet h3 { margin: 0 0 12px; font-size: 20px; }
+  .sum { background: #f8f4f0; border-radius: 12px; padding: 14px; margin-bottom: 16px; font-size: 15px; line-height: 1.8; }
+  .sum b { display: inline-block; min-width: 92px; color: var(--muted); font-weight: 500; }
+  .row2 { display: grid; grid-template-columns: 1fr 1.6fr; gap: 8px; }
+  .row2 .btn { white-space: nowrap; }
+  .done { text-align: center; padding: 48px 20px; }
+  .done .big { font-size: 64px; }
+  .done h2 { font-size: 24px; margin: 12px 0 8px; }
+  .closed { text-align: center; padding: 40px 16px; color: var(--muted); }
+  .loading { text-align: center; padding: 40px; color: var(--muted); }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<header class="hero">
+  <span class="tag">🎤 2026 학교 축제</span>
+  <h1>문화의 날 오전 공연 투표</h1>
+  <p>가장 멋졌던 공연에 투표해 주세요!<br>1학년 · 2학년 부문별 상위 3팀을 선발합니다.</p>
+</header>
+
+<main class="wrap" id="app">
+  <div class="card lift loading" id="loading">불러오는 중…</div>
+
+  <div class="card lift closed hidden" id="closed">
+    <div style="font-size:48px" id="closedIcon">⏸️</div>
+    <h2 id="closedTitle">지금은 투표 시간이 아닙니다</h2>
+    <p id="closedText">투표가 시작되면 다시 접속해 주세요.</p>
+    <p id="closedSchedule" style="font-weight:700;color:var(--ink)"></p>
+  </div>
+
+  <div id="form" class="hidden">
+    <section class="card lift">
+      <h2><span class="step">1</span>본인 확인</h2>
+      <p class="sub">투표는 1인 1회만 가능합니다.</p>
+      <div class="seg">
+        <button type="button" data-type="student" class="on">🎒 학생</button>
+        <button type="button" data-type="teacher">👩‍🏫 교사</button>
+      </div>
+      <div id="studentBox">
+        <label class="field" for="sid">학번</label>
+        <input class="text" id="sid" inputmode="numeric" maxlength="4" placeholder="예: 1305" autocomplete="off">
+        <p class="hint">학년(1) + 반(1) + 번호(2) 네 자리</p>
+        <p class="hint" id="classGuide"></p>
+        <p class="hint" id="sidCheck" style="font-weight:700"></p>
+        <p class="hint lock">학번은 암호화되어 저장되며 누구에게도 공개되지 않습니다.</p>
+      </div>
+      <div id="teacherBox" class="hidden">
+        <label class="field" for="tname">이름</label>
+        <input class="text" id="tname" placeholder="예: 홍길동" autocomplete="off">
+        <div id="tcodeBox" class="hidden" style="margin-top:12px">
+          <label class="field" for="tcode">교사 인증코드</label>
+          <input class="text" id="tcode" type="password" autocomplete="off" placeholder="교무실에서 안내받은 코드">
+        </div>
+      </div>
+    </section>
+
+    <div id="gradeSections"></div>
+    <div class="msg" id="err"></div>
+  </div>
+
+  <div class="card lift done hidden" id="done">
+    <div class="big">🎉</div>
+    <h2>투표 완료!</h2>
+    <p class="sub">소중한 한 표 감사합니다.<br>결과는 시상식에서 발표됩니다.</p>
+  </div>
+</main>
+
+<div class="bar hidden" id="bar"><div class="in">
+  <button class="btn" id="submitBtn" disabled>투표하기</button>
+</div></div>
+
+<div class="modal" id="modal"><div class="sheet">
+  <h3>이대로 투표할까요?</h3>
+  <div class="sum" id="summary"></div>
+  <p class="sub" style="margin-top:-6px">⚠️ 제출 후에는 수정할 수 없습니다.</p>
+  <div class="row2">
+    <button class="btn ghost" id="cancelBtn">다시 고르기</button>
+    <button class="btn" id="confirmBtn">제출하기</button>
+  </div>
+</div></div>
+
+<script>
+/* ---------- 서버 연결 (Apps Script) / 미리보기용 가짜 서버 ---------- */
+// 구글 Apps Script 웹앱 주소 (배포 관리의 웹 앱 URL). GitHub Pages 등 외부에 올렸을 때 이 주소로 투표를 저장합니다.
+const API_URL = 'https://script.google.com/macros/s/AKfycbwV69dO7SmoOFsdjvt4TO8gz4a49HuwSL51iiYTMuL70ZGrU3IW08FF6Io5z9k-ZK_8EA/exec';
+const isGAS = typeof google !== 'undefined' && google.script && google.script.run;
+function call(fn, ...args) {
+  if (isGAS) {
+    return new Promise((resolve, reject) => {
+      google.script.run.withSuccessHandler(resolve).withFailureHandler(e => reject(new Error(e.message || e)))[fn](...args);
+    });
+  }
+  if (location.protocol === 'file:') return MOCK[fn](...args); // 내 컴퓨터에서 미리보기
+  // 쿠키 없이 보내므로 휴대폰에 어떤 구글 계정이 로그인되어 있어도 동작
+  return fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: fn, payload: args[0] }) })
+    .then(r => r.json())
+    .catch(() => { throw new Error('서버에 연결하지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.'); })
+    .then(res => { if (!res.ok) throw new Error(res.error); return res.data; });
+}
+const MOCK = {
+  async getVoteInfo() {
+    const classNames = ['인', '의', '예', '지', '매', '난', '국', '죽'];
+    const teams = g => classNames.map(c => ({ name: c + '반', desc: '' }));
+    return { open: true, grades: [1, 2], votesPerGrade: 3, classNames, teacherCodeRequired: false, teams: { 1: teams(1), 2: teams(2) } };
+  },
+  async submitVote(p) {
+    await new Promise(r => setTimeout(r, 500));
+    const k = 'mockVoted:' + p.type + ':' + p.id;
+    try { if (localStorage.getItem(k)) throw new Error('이미 투표하셨습니다. 투표는 1인 1회만 가능합니다.'); localStorage.setItem(k, '1'); }
+    catch (e) { if (e.message.startsWith('이미')) throw e; }
+    return { ok: true };
+  }
+};
+
+/* ---------- 화면 로직 ---------- */
+const $ = id => document.getElementById(id);
+const state = { type: 'student', info: null, picks: {} };
+
+function showError(text) { const el = $('err'); el.textContent = text; el.className = 'msg err'; el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+function clearError() { $('err').className = 'msg'; }
+
+function identity() {
+  if (state.type === 'student') return $('sid').value.replace(/\s/g, '');
+  return $('tname').value.replace(/\s/g, '');
+}
+function identityValid() {
+  const v = identity();
+  if (state.type === 'student') return /^[12][1-8](0[1-9]|[1-9]\d)$/.test(v);
+  if (state.info.teacherCodeRequired && !$('tcode').value.trim()) return false;
+  return /^[가-힣a-zA-Z]{2,10}$/.test(v);
+}
+function refresh() {
+  const n = state.info.votesPerGrade;
+  const picksOk = state.info.grades.every(g => (state.picks[g] || []).length === n);
+  $('submitBtn').disabled = !(picksOk && identityValid());
+  const missing = state.info.grades.filter(g => (state.picks[g] || []).length !== n);
+  $('submitBtn').textContent = !identityValid() ? (state.type === 'student' ? '학번을 입력해 주세요' : '이름을 입력해 주세요')
+    : missing.length ? missing.map(g => g + '학년').join(', ') + ' 부문을 선택해 주세요' : '투표하기';
+}
+
+function renderGrades() {
+  const box = $('gradeSections');
+  box.innerHTML = '';
+  const n = state.info.votesPerGrade;
+  state.info.grades.forEach((g, gi) => {
+    state.picks[g] = [];
+    const sec = document.createElement('section');
+    sec.className = 'card g' + (gi % 2 === 0 ? 1 : 2);
+    sec.innerHTML = '<div class="grade-head"><h2><span class="step">' + (gi + 2) + '</span>' + g + '학년 부문</h2><span class="pill">' + n + '팀 선택</span></div>'
+      + '<p class="sub">' + g + '학년 공연 중 가장 좋았던 ' + (n > 1 ? n + '팀' : '팀') + '을 골라 주세요.</p><div class="teams"></div>';
+    const list = sec.querySelector('.teams');
+    const teams = state.info.teams[g] || [];
+    if (!teams.length) list.innerHTML = '<p class="sub">등록된 팀이 없습니다.</p>';
+    teams.forEach((t, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'team';
+      b.innerHTML = '<span class="num">' + (i + 1) + '</span><span><div class="nm"></div><div class="ds"></div></span><span class="chk"></span>';
+      b.querySelector('.nm').textContent = t.name;
+      b.querySelector('.ds').textContent = t.desc;
+      b.onclick = () => {
+        const arr = state.picks[g];
+        const idx = arr.indexOf(t.name);
+        if (idx >= 0) arr.splice(idx, 1);
+        else if (n === 1) { arr.length = 0; arr.push(t.name); }
+        else if (arr.length < n) arr.push(t.name);
+        else { showError(g + '학년 부문은 ' + n + '팀까지 고를 수 있어요. 바꾸려면 선택한 팀을 먼저 눌러 해제하세요.'); return; }
+        list.querySelectorAll('.team').forEach((el, j) => el.classList.toggle('sel', arr.includes(teams[j].name)));
+        clearError(); refresh();
+      };
+      list.appendChild(b);
+    });
+    box.appendChild(sec);
+  });
+}
+
+document.querySelectorAll('.seg button').forEach(b => b.onclick = () => {
+  state.type = b.dataset.type;
+  document.querySelectorAll('.seg button').forEach(x => x.classList.toggle('on', x === b));
+  $('studentBox').classList.toggle('hidden', state.type !== 'student');
+  $('teacherBox').classList.toggle('hidden', state.type !== 'teacher');
+  clearError(); refresh();
+});
+['sid', 'tname', 'tcode'].forEach(id => $(id).addEventListener('input', () => { clearError(); refresh(); }));
+$('sid').addEventListener('input', e => {
+  e.target.value = e.target.value.replace(/\D/g, '');
+  const v = e.target.value, el = $('sidCheck');
+  if (v.length < 4) { el.textContent = ''; return; }
+  const ok = identityValid();
+  el.textContent = ok ? '✅ ' + describeSid(v) + ' 맞나요?' : '⚠️ 학번을 다시 확인해 주세요 (학년 1~2, 반 1~8)';
+  el.style.color = ok ? 'var(--ok)' : 'var(--err)';
+});
+// 학번 1305 → "1학년 예반 5번"
+function describeSid(v) {
+  const cls = (state.info.classNames || [])[Number(v[1]) - 1] || v[1];
+  return v[0] + '학년 ' + cls + '반 ' + Number(v.slice(2)) + '번';
+}
+
+$('submitBtn').onclick = () => {
+  const who = state.type === 'student' ? '학생 (' + describeSid(identity()) + ')' : '교사 (' + identity() + ')';
+  let html = '<b>투표자</b>' + who + '<br>';
+  state.info.grades.forEach(g => { html += '<b>' + g + '학년 부문</b>' + state.picks[g].map(escapeHtml).join(', ') + '<br>'; });
+  $('summary').innerHTML = html;
+  $('modal').classList.add('show');
+};
+$('cancelBtn').onclick = () => $('modal').classList.remove('show');
+$('confirmBtn').onclick = async () => {
+  const btn = $('confirmBtn');
+  btn.disabled = true; btn.textContent = '제출 중…';
+  try {
+    await call('submitVote', { type: state.type, id: identity(), code: $('tcode').value, picks: state.picks });
+    $('modal').classList.remove('show');
+    $('form').classList.add('hidden'); $('bar').classList.add('hidden'); $('done').classList.remove('hidden');
+    window.scrollTo(0, 0);
+  } catch (e) {
+    $('modal').classList.remove('show');
+    showError(e.message);
+  } finally {
+    btn.disabled = false; btn.textContent = '제출하기';
+  }
+};
+function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+call('getVoteInfo').then(info => {
+  state.info = info;
+  $('loading').classList.add('hidden');
+  if (!info.open) {
+    if (info.closedReason === 'before') { $('closedIcon').textContent = '⏰'; $('closedTitle').textContent = '아직 투표 시작 전입니다'; $('closedText').textContent = '투표 시간이 되면 다시 접속해 주세요.'; }
+    if (info.closedReason === 'after' || info.closedReason === 'manual') { $('closedIcon').textContent = '🔒'; $('closedTitle').textContent = '투표가 마감되었습니다'; $('closedText').textContent = '참여해 주셔서 감사합니다. 결과는 시상식에서 발표됩니다.'; }
+    if (info.schedule) $('closedSchedule').textContent = '투표 시간: ' + info.schedule;
+    $('closed').classList.remove('hidden'); return;
+  }
+  $('tcodeBox').classList.toggle('hidden', !info.teacherCodeRequired);
+  $('classGuide').textContent = '반 번호: ' + (info.classNames || []).map((c, i) => (i + 1) + '=' + c).join(' · ');
+  renderGrades();
+  $('form').classList.remove('hidden'); $('bar').classList.remove('hidden');
+  refresh();
+}).catch(e => { $('loading').textContent = '오류: ' + e.message; });
+</script>
+</body>
+</html>
